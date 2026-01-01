@@ -12,7 +12,7 @@ import struct
 import subprocess
 
 
-class XiaoHIDReader:
+class HIDReader:
     """Read key/paddle events from Seeed XIAO via raw hidraw interface"""
     
     # XIAO SAMD21 USB IDs (default)
