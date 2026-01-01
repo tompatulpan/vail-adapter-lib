@@ -111,14 +111,14 @@ class VailFirmwareBackend(KeyerBackend):
             product_id = usb_config.get('product_id', 0x802f)
             device_path = usb_config.get('device_path')
             
-            self.hid_reader = HIDReader(vendor_id, product_id, device_path)
+            # HIDReader expects hex strings, not integers
+            vid_str = f"{vendor_id:04x}" if isinstance(vendor_id, int) else vendor_id
+            pid_str = f"{product_id:04x}" if isinstance(product_id, int) else product_id
             
-            if not self.hid_reader.find_device():
-                logger.error("Failed to find USB HID device")
-                return False
+            self.hid_reader = HIDReader(device_path=device_path, vid=vid_str, pid=pid_str)
             
-            if not self.hid_reader.open():
-                logger.error("Failed to open USB HID device")
+            if not self.hid_reader.connect():
+                logger.error("Failed to connect to USB HID device")
                 return False
             
             self._initialized = True
@@ -188,17 +188,11 @@ class CustomFirmwareBackend(KeyerBackend):
             device_path = usb_config.get('device_path')
             
             self.hid_reader = HIDReader(vendor_id, product_id, device_path)
+            # HIDReader expects hex strings, not integers
+            vid_str = f"{vendor_id:04x}" if isinstance(vendor_id, int) else vendor_id
+            pid_str = f"{product_id:04x}" if isinstance(product_id, int) else product_id
             
-            if not self.hid_reader.find_device():
-                logger.error("Failed to find USB HID device")
-                return False
-            
-            if not self.hid_reader.open():
-                logger.error("Failed to open USB HID device")
-                return False
-            
-            self._initialized = True
-            logger.info("Custom firmware backend initialized")
+            self.hid_reader = HIDReader(device_path=device_path, vid=vid_str, pid=pid_str)
             return True
             
         except Exception as e:
