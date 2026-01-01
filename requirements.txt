@@ -1,0 +1,11 @@
+# Core library has no required dependencies (lightweight by design)
+
+# Optional MIDI support for Vail adapter firmware configuration
+mido>=1.3.0
+python-rtmidi>=1.5.0
+
+# Development dependencies
+pytest>=7.0
+pytest-asyncio>=0.21
+black>=23.0
+mypy>=1.0
