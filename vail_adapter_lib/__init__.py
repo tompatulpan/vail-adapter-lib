@@ -14,8 +14,12 @@ from .keyer_backends import (
     VailFirmwareBackend,
     CustomFirmwareBackend,
 )
-from .iambic_keyer import IambicKeyer
+from .iambic_keyer import IambicKeyer  # Async version (for TCI)
+from .iambic_keyer_sync import IambicKeyerSync  # Sync version (for USB_HID)
 from .hid_reader import HIDReader
+
+# Alias for backward compatibility
+XiaoHIDReader = HIDReader
 
 # Conditional MIDI import
 try:
@@ -42,8 +46,10 @@ __all__ = [
     "CustomFirmwareBackend",
     
     # Components
-    "IambicKeyer",
+    "IambicKeyer",  # Async version
+    "IambicKeyerSync",  # Sync version
     "HIDReader",
+    "XiaoHIDReader",  # Alias for backward compatibility
     
     # MIDI (if available)
     "VailMIDIConfig",
