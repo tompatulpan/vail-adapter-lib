@@ -42,8 +42,8 @@ The `vail-adapter-lib` repository has been created at:
 ```bash
 cd /home/tomas/Documents/Projekt/CW/vail-adapter-lib
 
-# Add remote (replace 'yourusername' with your GitHub username)
-git remote add origin https://github.com/yourusername/vail-adapter-lib.git
+# Add remote
+git remote add origin https://github.com/tompatulpan/vail-adapter-lib.git
 
 # Push to GitHub
 git branch -M main
@@ -69,7 +69,7 @@ python3 examples/midi_config.py
 cd /home/tomas/Documents/Projekt/CW/TCI
 
 # Add submodule
-git submodule add https://github.com/yourusername/vail-adapter-lib.git
+git submodule add https://github.com/tompatulpan/vail-adapter-lib.git
 
 # Initialize
 git submodule update --init --recursive

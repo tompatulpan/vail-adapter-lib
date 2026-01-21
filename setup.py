@@ -17,7 +17,7 @@ setup(
     description="Python library for XIAO SAMD21 CW paddle adapters (Vail firmware and custom firmware)",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/yourusername/vail-adapter-lib",
+    url="https://github.com/tompatulpan/vail-adapter-lib",
     packages=find_packages(),
     classifiers=[
         "Development Status :: 3 - Alpha",
@@ -46,11 +46,12 @@ setup(
             "mypy>=1.0",
         ],
     },
-    entry_points={
-        "console_scripts": [
-            "vail-adapter-config=vail_adapter_lib.cli:main",
-        ],
-    },
+    # CLI removed - use examples/midi_config.py for configuration
+    # entry_points={
+    #     "console_scripts": [
+    #         "vail-adapter-config=vail_adapter_lib.cli:main",
+    #     ],
+    # },
     include_package_data=True,
     zip_safe=False,
 )

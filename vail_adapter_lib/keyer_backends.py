@@ -77,7 +77,7 @@ class VailFirmwareBackend(KeyerBackend):
             # Import dependencies
             from .hid_reader import HIDReader
             try:
-                from .midi_config import VailMIDIConfig
+                from .midi_config import VailAdapterConfig
                 midi_available = True
             except ImportError:
                 logger.warning("MIDI library not available, skipping Vail configuration")
@@ -85,25 +85,39 @@ class VailFirmwareBackend(KeyerBackend):
             
             # Check for MIDI device (indicates Vail firmware)
             if midi_available:
-                self.midi_config = VailMIDIConfig()
+                self.midi_config = VailAdapterConfig()
                 midi_device = self.midi_config.find_vail_adapter()
                 
                 if not midi_device:
                     logger.debug("No MIDI device found, not Vail firmware")
                     return False
                 
-                logger.info(f"Found Vail MIDI device: {midi_device}")
+                logger.info(f"Found Vail MIDI device")
                 
                 # Configure adapter if settings provided
                 vail_config = config.get('vail_adapter', {})
-                if vail_config and self.midi_config.open():
+                if vail_config:
                     try:
-                        self.midi_config.configure_adapter(vail_config)
-                        logger.info("Vail adapter configured via MIDI")
+                        # Extract configuration parameters
+                        keyer_mode = vail_config.get('keyer_mode', 8)
+                        speed_wpm = vail_config.get('speed_wpm', 25)
+                        sidetone_note = vail_config.get('sidetone_note', 73)
+                        keyboard_mode = vail_config.get('output_mode', 'keyboard') == 'keyboard'
+                        
+                        # configure_adapter() handles open/close internally
+                        success = self.midi_config.configure_adapter(
+                            keyer_mode=keyer_mode,
+                            speed_wpm=speed_wpm,
+                            sidetone_note=sidetone_note,
+                            keyboard_mode=keyboard_mode
+                        )
+                        
+                        if success:
+                            logger.info("Vail adapter configured via MIDI")
+                        else:
+                            logger.warning("Vail adapter configuration incomplete")
                     except Exception as e:
                         logger.warning(f"Failed to configure Vail adapter: {e}")
-                    finally:
-                        self.midi_config.close()
             
             # Initialize HID reader for paddle input
             usb_config = config.get('usb_hid', {})
@@ -135,17 +149,12 @@ class VailFirmwareBackend(KeyerBackend):
             return (False, False)
         
         try:
-            data = self.hid_reader.read(timeout_ms=1)
-            if data and len(data) >= 8:
-                # Vail firmware outputs keyboard events
-                # Left Ctrl (0xE0) = dit, Right Ctrl (0xE4) = dah
-                left_ctrl = 0xE0 in data
-                right_ctrl = 0xE4 in data
-                return (left_ctrl, right_ctrl)
+            # HIDReader.read_paddles() returns (dit, dah) tuple directly
+            # It handles the HID report parsing internally
+            return self.hid_reader.read_paddles()
         except Exception as e:
             logger.debug(f"HID read error: {e}")
-        
-        return (False, False)
+            return (False, False)
     
     def needs_python_keyer(self) -> bool:
         """Vail firmware has hardware keyer, no Python logic needed."""
@@ -187,12 +196,18 @@ class CustomFirmwareBackend(KeyerBackend):
             product_id = usb_config.get('product_id', 0x802f)
             device_path = usb_config.get('device_path')
             
-            self.hid_reader = HIDReader(vendor_id, product_id, device_path)
             # HIDReader expects hex strings, not integers
             vid_str = f"{vendor_id:04x}" if isinstance(vendor_id, int) else vendor_id
             pid_str = f"{product_id:04x}" if isinstance(product_id, int) else product_id
             
             self.hid_reader = HIDReader(device_path=device_path, vid=vid_str, pid=pid_str)
+            
+            if not self.hid_reader.connect():
+                logger.error("Failed to connect to USB HID device")
+                return False
+            
+            self._initialized = True
+            logger.info("Custom firmware backend initialized")
             return True
             
         except Exception as e:
@@ -200,22 +215,17 @@ class CustomFirmwareBackend(KeyerBackend):
             return False
     
     def read_paddles(self) -> Tuple[bool, bool]:
-        """Read paddle state from custom firmware (raw button states)."""
+        """Read paddle state from custom firmware (keyboard HID - Ctrl keys)."""
         if not self._initialized or not self.hid_reader:
             return (False, False)
         
         try:
-            data = self.hid_reader.read(timeout_ms=1)
-            if data and len(data) >= 8:
-                # Custom firmware outputs keyboard events
-                # Left Ctrl (0xE0) = dit, Right Ctrl (0xE4) = dah
-                left_ctrl = 0xE0 in data
-                right_ctrl = 0xE4 in data
-                return (left_ctrl, right_ctrl)
+            # HIDReader.read_paddles() handles keyboard HID parsing
+            # Custom firmware sends Left Ctrl (dit) and Right Ctrl (dah)
+            return self.hid_reader.read_paddles()
         except Exception as e:
             logger.debug(f"HID read error: {e}")
-        
-        return (False, False)
+            return (False, False)
     
     def needs_python_keyer(self) -> bool:
         """Custom firmware needs Python iambic keyer logic."""

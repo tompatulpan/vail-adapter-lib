@@ -17,7 +17,7 @@ A Python library for interfacing with XIAO SAMD21 CW paddle adapters, supporting
 
 ```bash
 cd your-project
-git submodule add https://github.com/yourusername/vail-adapter-lib
+git submodule add https://github.com/tompatulpan/vail-adapter-lib
 git submodule update --init --recursive
 ```
 
@@ -251,65 +251,7 @@ pip install mido python-rtmidi
 
 Without MIDI support, the library still works but cannot configure Vail firmware settings (uses EEPROM defaults).
 
-## Hardware Setup
 
-### XIAO SAMD21 Connections
-
-**For Vail Adapter PCB v2:**
-- Left paddle: TRRS tip (when switched)
-- Right paddle: TRRS ring
-- Ground: TRRS sleeve
-
-**For Custom Wiring:**
-- Left paddle: D0 (SAMD21 pin)
-- Right paddle: D1 (SAMD21 pin)
-- Ground: GND
-
-### Firmware Installation
-
-**Vail Adapter Firmware:**
-1. Download `xiao_basic_pcb_v2.uf2` from [releases](https://github.com/ropg/vail-adapter/releases)
-2. Double-click XIAO reset button → appears as USB drive
-3. Copy `.uf2` file to drive
-4. XIAO reboots with new firmware
-
-**Custom Firmware:**
-1. Write Arduino sketch with USB HID keyboard library
-2. Upload via Arduino IDE
-3. Output Left Ctrl (0xE0) for dit, Right Ctrl (0xE4) for dah
-
-## Troubleshooting
-
-**"MIDI device not found"**
-- Check `amidi -l` shows "Seeed XIAO M0"
-- Install ALSA utils: `sudo apt install alsa-utils`
-- Verify Vail firmware installed (not custom)
-
-**"HID device not found"**
-- Check `ls -l /dev/hidraw*` shows device
-- Run `./install_udev.sh` for permissions
-- Verify XIAO connected and recognized
-
-**"Paddles not responding"**
-- Check firmware type matches configuration
-- Verify paddle wiring (continuity test)
-- Test with `examples/basic_usage.py`
-
-**Auto-detection chooses wrong firmware**
-- Manually specify in configuration:
-  ```python
-  config['vail_adapter']['enabled'] = True  # Force Vail firmware
-  # or
-  config['vail_adapter']['enabled'] = False  # Force custom firmware
-  ```
-
-## Contributing
-
-Contributions welcome! Please:
-1. Fork the repository
-2. Create a feature branch
-3. Add tests for new features
-4. Submit a pull request
 
 ## License
 
@@ -318,11 +260,6 @@ MIT License - See LICENSE file
 ## Credits
 
 - **Vail adapter firmware**: [ropg/vail-adapter](https://github.com/ropg/vail-adapter)
-- **Original TCI integration**: TCI CW Controller project
-- **HID reading**: Based on XIAO SAMD21 USB HID implementation
 
-## Related Projects
 
-- [TCI CW Controller](../TCI) - ExpertSDR3 CW controller using this library
-- [Protocol Copy](../protocol_copy) - Duration-encoded CW protocol implementations
-- [Vail Web Platform](https://vail.woozle.org/) - Web-based CW practice platform
+

@@ -14,8 +14,7 @@ vail-adapter-lib/
 ├── examples/                  # Usage examples
 │   ├── basic_usage.py         # Simple paddle reading
 │   ├── async_usage.py         # Asyncio integration
-│   ├── midi_config.py         # Configure Vail firmware
-│   └── software_keyer.py      # Using IambicKeyer
+│   └── midi_config.py         # Configure Vail firmware
 ├── setup.py                   # Python package setup
 ├── requirements.txt           # Dependencies
 ├── LICENSE                    # MIT License
@@ -41,7 +40,7 @@ git commit -m "Initial commit: vail-adapter-lib v0.1.0"
 2. Add remote and push:
 
 ```bash
-git remote add origin https://github.com/yourusername/vail-adapter-lib.git
+git remote add origin https://github.com/tompatulpan/vail-adapter-lib.git
 git branch -M main
 git push -u origin main
 ```
@@ -52,7 +51,7 @@ git push -u origin main
 
 ```bash
 cd /home/tomas/Documents/Projekt/CW/TCI
-git submodule add https://github.com/yourusername/vail-adapter-lib.git
+git submodule add https://github.com/tompatulpan/vail-adapter-lib.git
 git submodule update --init --recursive
 ```
 
@@ -67,7 +66,7 @@ from vail_adapter_lib import PaddleManager
 
 ```bash
 cd /home/tomas/Documents/Projekt/CW/TCI/protocol_copy
-git submodule add https://github.com/yourusername/vail-adapter-lib.git
+git submodule add https://github.com/tompatulpan/vail-adapter-lib.git
 git submodule update --init --recursive
 ```
 
